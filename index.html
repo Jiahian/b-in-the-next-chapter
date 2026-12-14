@@ -8,6 +8,8 @@
 <meta name="color-scheme" content="light" />
 <meta name="referrer" content="no-referrer" />
 <meta name="theme-color" content="#ffffff" id="metaThemeColor" />
+<!-- Demo branch: sign-in-free build with sample data (see demo.js). -->
+<script src="demo.js"></script>
 <script>
   (function () {
     try {
@@ -32,6 +34,8 @@
   // the intent: redirect below ever fails) is handled later, in-page (see
   // isInAppBrowser_ / showInAppBrowserGate_ further down).
   (function () {
+    // Demo has no Google Sign-In, so in-app browsers (LinkedIn, Telegram...) are fine.
+    if (window.DEMO_MODE) return;
     try {
       var ua = navigator.userAgent || "";
       var isAndroid = /Android/i.test(ua);
@@ -53,7 +57,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
-<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+  // Demo: never load Google Sign-In.
+  if (!window.DEMO_MODE) {
+    (function () { var s = document.createElement("script"); s.src = "https://accounts.google.com/gsi/client"; s.async = true; s.defer = true; document.head.appendChild(s); })();
+  }
+</script>
 <style>
   :root {
     color-scheme: light;
@@ -4463,7 +4472,6 @@
   determined one.
 -->
 <script src="gifenc.browser.js"></script>
-<script src="config.js"></script>
 <script>
 (function () {
   "use strict";
@@ -4475,11 +4483,12 @@
   // ===================================================================
   var WEB_APP_URL = (typeof window.WEB_APP_URL === "string" && window.WEB_APP_URL) || "PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE";
   var GOOGLE_CLIENT_ID = (typeof window.GOOGLE_CLIENT_ID === "string" && window.GOOGLE_CLIENT_ID) || "";
-  var TARGET_POINTS = 1000;
-  var DEADLINE_ISO = "2026-12-31T23:59:59+08:00"; // Asia/Singapore
+  var DEMO = window.DEMO_MODE ? window.BNEXT_DEMO : null; // demo.js: fake backend + sample data
+  var TARGET_POINTS = DEMO ? DEMO.targetPoints : 1000;
+  var DEADLINE_ISO = DEMO ? DEMO.deadlineIso : "2026-12-31T23:59:59+08:00"; // Asia/Singapore
   var POLL_INTERVAL_MS = 20000;
 
-  var CATEGORIES = ["Spiritual", "Relationship", "Others", "BF Fun"];
+  var CATEGORIES = DEMO ? DEMO.categories : ["Spiritual", "Relationship", "Others", "BF Fun"];
   var CATEGORY_COLORS = {
     Spiritual: getCss_("--series-spiritual"),
     Relationship: getCss_("--series-relationship"),
@@ -4494,7 +4503,7 @@
     return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   }
 
-  var isConfigured = WEB_APP_URL.indexOf("PASTE_YOUR") === -1 && WEB_APP_URL.length > 10;
+  var isConfigured = !!DEMO || (WEB_APP_URL.indexOf("PASTE_YOUR") === -1 && WEB_APP_URL.length > 10);
 
   // ===================================================================
   // Auth + profile state — Google Sign-In. idToken is short-lived (~1hr);
@@ -4595,14 +4604,17 @@
   // API
   // ===================================================================
   function apiList() {
+    if (DEMO) return DEMO.api.list();
     return fetch(WEB_APP_URL + "?action=list&idToken=" + encodeURIComponent(auth.idToken || ""), { method: "GET" })
       .then(function (r) { return r.json(); });
   }
   function apiGetProfile() {
+    if (DEMO) return DEMO.api.profile();
     return fetch(WEB_APP_URL + "?action=profile&idToken=" + encodeURIComponent(auth.idToken || ""), { method: "GET" })
       .then(function (r) { return r.json(); });
   }
   function apiWrite(payload) {
+    if (DEMO) return DEMO.api.write(payload);
     var body = Object.assign({}, payload, { idToken: auth.idToken });
     return fetch(WEB_APP_URL, {
       method: "POST",
@@ -5024,7 +5036,7 @@
     "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
   ];
 
-  var CATEGORIES_LIST = ["Spiritual", "Relationship", "Others", "BF Fun"];
+  var CATEGORIES_LIST = CATEGORIES.slice();
   var AREAS_LIST = CATEGORIES_LIST;
 
   var MONTH_NUM_MAP = {
@@ -7464,6 +7476,7 @@
     google.accounts.id.renderButton(document.getElementById("googleSignInBtn"), { theme: "outline", size: "large", shape: "pill" });
   }
   function signOut_() {
+    if (DEMO) { DEMO.reset(); location.reload(); return; } // "Reset demo"
     clearAuth_();
     if (window.google && window.google.accounts && window.google.accounts.id) {
       google.accounts.id.disableAutoSelect();
@@ -8052,6 +8065,13 @@
     // touches the network — so an unconfigured backend can never leave the
     // app half-wired (buttons that silently do nothing).
     bindEventListeners_();
+    if (DEMO) {
+      // Demo: skip Google Sign-In and the in-app-browser gate entirely.
+      auth = Object.assign({}, DEMO.auth);
+      showLoadingScreen_();
+      checkProfileAndProceed_();
+      return;
+    }
     waitForGis_(initGoogleSignIn_);
 
     // Android already escaped Telegram's in-app browser automatically (see
@@ -8092,7 +8112,7 @@
       console.error("Initial render failed:", err);
     }
 
-    if ("serviceWorker" in navigator) {
+    if (!DEMO && "serviceWorker" in navigator) {
       navigator.serviceWorker.register("sw.js").catch(function () {});
     }
 

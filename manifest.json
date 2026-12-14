@@ -1,6 +1,6 @@
 {
-  "name": "B in the Next Chapter!",
-  "short_name": "Next Chapter",
+  "name": "B in the Next Chapter! (Demo)",
+  "short_name": "Next Chapter Demo",
   "description": "Track our group's points toward the shared goal before 31 Dec 2026.",
   "start_url": "./index.html",
   "scope": "./",

@@ -1,0 +1,22 @@
+name: Redeploy demo
+
+# A push to `demo` asks master's deploy workflow to rebuild the site, which
+# copies this branch into /demo/. Deploying from master keeps the
+# github-pages environment's branch rule untouched.
+
+on:
+  push:
+    branches: [demo]
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run master's Pages deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --repo "${{ github.repository }}" --ref master
