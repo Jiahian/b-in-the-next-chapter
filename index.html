@@ -3645,13 +3645,30 @@
     .gallery-masonry-col {
       display: block;
       column-count: 2;
-      column-gap: 14px;
-      gap: 0;
+      column-gap: 14px; /* not the gap shorthand: "gap: 0" would reset this and the inner columns would touch */
+      row-gap: 0;
     }
     .gallery-item {
       margin-bottom: 14px;
       break-inside: avoid;
       -webkit-column-break-inside: avoid;
+    }
+    /* The header row has no side padding at this width, so the grid under it
+       drops its 12px too: the title lines up with the first column, the
+       filter button with the last. */
+    #panel-home > .card-bare {
+      padding: 0;
+    }
+
+    /* Profile page: the posts grid gets the same width as the home gallery;
+       the avatar, stats, tabs and button stay in the narrow centred column. */
+    .pf-inner {
+      max-width: calc(1040px + 44px); /* home's 1040px content width + this page's 22px side padding */
+    }
+    .pf-hero, .pf-stats, #panel-profile .profile-tabs {
+      max-width: 436px;
+      margin-left: auto;
+      margin-right: auto;
     }
   }
 </style>
