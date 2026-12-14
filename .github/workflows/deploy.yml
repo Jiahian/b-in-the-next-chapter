@@ -30,6 +30,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Guard - the live app must never be the demo build
+        run: |
+          if [ -f demo.js ] || grep -q 'src="demo.js"' index.html; then
+            echo "::error::demo.js found on master. The demo branch was merged into master; revert that merge so friends keep the real app."
+            exit 1
+          fi
+
       - name: Checkout demo branch (if it exists)
         uses: actions/checkout@v4
         continue-on-error: true
