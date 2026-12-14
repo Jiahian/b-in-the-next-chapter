@@ -1,5 +1,11 @@
 name: Deploy to GitHub Pages
 
+# Builds the live app from `master` at the site root, plus the public demo
+# from the `demo` branch at /demo/. Only this workflow (on master) deploys:
+# a push to `demo` re-runs it via workflow_dispatch (see the demo branch's
+# .github/workflows/demo-trigger.yml), so the github-pages environment's
+# "master only" deploy rule never has to be loosened.
+
 on:
   push:
     branches: [master]
@@ -24,6 +30,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Checkout demo branch (if it exists)
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          ref: demo
+          path: _demo_src
+
       - name: Assemble site (inject backend URL + Google OAuth client ID from repo secrets)
         env:
           WEB_APP_URL: ${{ secrets.WEB_APP_URL }}
@@ -33,6 +46,16 @@ jobs:
           cp index.html manifest.json sw.js gifenc.browser.js _site/
           cp -r icons _site/icons
           printf 'window.WEB_APP_URL = "%s";\nwindow.GOOGLE_CLIENT_ID = "%s";\n' "$WEB_APP_URL" "$GOOGLE_CLIENT_ID" > _site/config.js
+
+      - name: Assemble demo at /demo/ (no secrets, no config.js)
+        run: |
+          if [ -f _demo_src/demo.js ]; then
+            mkdir -p _site/demo
+            cp _demo_src/index.html _demo_src/demo.js _demo_src/manifest.json _demo_src/gifenc.browser.js _site/demo/
+            cp -r _demo_src/icons _site/demo/icons
+          else
+            echo "No demo branch found; skipping /demo/."
+          fi
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
