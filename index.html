@@ -733,7 +733,9 @@
   #pointsOverlay .progress-headline .value { font-size: 54px; letter-spacing: -0.03em; }
   .gauge-sub { font-size: 12px; font-weight: 700; color: var(--pts-muted); margin-top: 6px; }
   /* every size here is 76.5% of the first design (85% x 90%): width, padding, type, bar height */
-  .cat-cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6.3px; width: 92%; margin: 0 auto; }
+  /* Flex, not a 4-column grid: same column width as before, but any number of categories stays centred (the demo has three). */
+  .cat-cols { display: flex; justify-content: center; gap: 6.3px; width: 92%; margin: 0 auto; }
+  .cat-cols > .cat-col { flex: 0 1 calc((100% - 18.9px) / 4); min-width: 0; }
   .cat-col { background: rgba(255, 255, 255, 0.13); border-radius: 10.8px; padding: 9px 6.3px 7.7px; text-align: center; }
   .cat-name { font-size: 9.2px; font-weight: 700; color: #e0e7ff; }
   .cat-val { font-size: 15.3px; font-weight: 800; margin: 3.1px 0 6.1px; color: #ffffff; font-variant-numeric: tabular-nums; }

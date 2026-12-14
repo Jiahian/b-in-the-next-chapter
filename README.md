@@ -24,6 +24,17 @@ The `demo` branch is a public, sign-in-free build for showing the app off:
   triggers it via `.github/workflows/demo-trigger.yml`.
 - Keep it current with `git merge master` on this branch.
 
+### Telegram bot notifications
+
+The real app also posts every new activity, plus group milestones and a
+highlight of the week, to the friends' Telegram group. The live bot isn't
+part of the public demo (it writes to a private chat and calls Gemini), so
+here is what its messages look like:
+
+![Telegram bot notification mockup](docs/images/telegram-bot-mockup.png)
+
+*Mockup with sample names and photos, in the bot's real message format.*
+
 ## Local dev
 
 ```sh
